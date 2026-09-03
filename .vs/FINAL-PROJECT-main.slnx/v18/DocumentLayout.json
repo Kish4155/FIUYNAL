@@ -1,0 +1,61 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\kishu\\Desktop\\FINAL\\FINAL-PROJECT-main\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\kishu\\Desktop\\FINAL\\FINAL-PROJECT-main\\lib\\theme\\app_theme.dart||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:lib\\theme\\app_theme.dart||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\kishu\\Desktop\\FINAL\\FINAL-PROJECT-main\\lib\\screens\\main_layout_screen.dart||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:lib\\screens\\main_layout_screen.dart||{8B382828-6202-11D1-8870-0000F87579D2}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "app_theme.dart",
+              "DocumentMoniker": "C:\\Users\\kishu\\Desktop\\FINAL\\FINAL-PROJECT-main\\lib\\theme\\app_theme.dart",
+              "RelativeDocumentMoniker": "lib\\theme\\app_theme.dart",
+              "ToolTip": "C:\\Users\\kishu\\Desktop\\FINAL\\FINAL-PROJECT-main\\lib\\theme\\app_theme.dart",
+              "RelativeToolTip": "lib\\theme\\app_theme.dart",
+              "ViewState": "AgIAACEAAAAAAAAAAAAAADAAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-09-03T07:54:11.332Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "main_layout_screen.dart",
+              "DocumentMoniker": "C:\\Users\\kishu\\Desktop\\FINAL\\FINAL-PROJECT-main\\lib\\screens\\main_layout_screen.dart",
+              "RelativeDocumentMoniker": "lib\\screens\\main_layout_screen.dart",
+              "ToolTip": "C:\\Users\\kishu\\Desktop\\FINAL\\FINAL-PROJECT-main\\lib\\screens\\main_layout_screen.dart",
+              "RelativeToolTip": "lib\\screens\\main_layout_screen.dart",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-09-03T07:52:44.553Z"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
