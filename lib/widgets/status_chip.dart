@@ -20,16 +20,25 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final effectiveColor = !isDark && color == AppTheme.accentNeon
+        ? AppTheme.lightAccentGreen
+        : !isDark && color == AppTheme.cyanPrimary
+            ? AppTheme.lightCyanPrimary
+            : !isDark && color == AppTheme.alertRed
+                ? AppTheme.lightAlertRed
+                : color;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: effectiveColor.withOpacity(isDark ? 0.15 : 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.5)),
-        boxShadow: isGlowing
+        border: Border.all(color: effectiveColor.withOpacity(0.5)),
+        boxShadow: isGlowing && isDark
             ? [
                 BoxShadow(
-                  color: color.withOpacity(0.3),
+                  color: effectiveColor.withOpacity(0.3),
                   blurRadius: 8,
                   spreadRadius: 1,
                 ),
@@ -43,7 +52,7 @@ class StatusChip extends StatelessWidget {
             width: 6,
             height: 6,
             decoration: BoxDecoration(
-              color: color,
+              color: effectiveColor,
               shape: BoxShape.circle,
             ),
           ),
@@ -51,7 +60,7 @@ class StatusChip extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              color: color,
+              color: effectiveColor,
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),

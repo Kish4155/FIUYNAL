@@ -114,7 +114,6 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
 
     Map<String, dynamic> res;
 
-    // If user captured a snapshot from the live camera or uploaded a file
     if (_selectedBytes != null) {
       res = await ApiService.enrollStudent(
         name: _nameCtrl.text.trim(),
@@ -153,6 +152,12 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
   Widget build(BuildContext context) {
     final state = Provider.of<AppStateProvider>(context);
     final activeCameras = state.cameras.where((c) => c.status == 'Active').toList();
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textMuted = AppTheme.textMutedOf(context);
+    final surfaceLight = AppTheme.surfaceLightOf(context);
+    final primary = AppTheme.primaryOf(context);
+    final accent = AppTheme.accentOf(context);
+    final alertColor = AppTheme.alertOf(context);
 
     int? effectiveCameraId;
     if (activeCameras.isNotEmpty) {
@@ -178,18 +183,17 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "PYTORCH DEEP FEATURE EMBEDDING REGISTRATION",
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.cyanPrimary, letterSpacing: 1),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: primary, letterSpacing: 1),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       "Enroll Student Profile",
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: textPrimary),
                     ),
                     const SizedBox(height: 20),
 
-                    // Source Selection Toggle
                     Row(
                       children: [
                         Expanded(
@@ -218,7 +222,6 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    // Photo Upload Area OR Live Camera Feed
                     if (!_useLiveCamera) ...[
                       Center(
                         child: Column(
@@ -227,15 +230,15 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                               width: 160,
                               height: 160,
                               decoration: BoxDecoration(
-                                color: AppTheme.surfaceLight,
+                                color: surfaceLight,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: AppTheme.cyanPrimary, width: 2),
+                                border: Border.all(color: primary, width: 2),
                                 image: _selectedBytes != null
                                     ? DecorationImage(image: MemoryImage(_selectedBytes!), fit: BoxFit.cover)
                                     : null,
                               ),
                               child: _selectedBytes == null
-                                  ? const Icon(Icons.face, size: 70, color: AppTheme.textMuted)
+                                  ? Icon(Icons.face, size: 70, color: textMuted)
                                   : null,
                             ),
                             const SizedBox(height: 12),
@@ -259,11 +262,10 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                         ),
                       ),
                     ] else ...[
-                      // Camera selector dropdown
                       DropdownButtonFormField<int>(
                         value: effectiveCameraId,
                         decoration: const InputDecoration(labelText: "Select Active Camera"),
-                        dropdownColor: AppTheme.surfaceLight,
+                        dropdownColor: surfaceLight,
                         items: activeCameras.map((cam) {
                           return DropdownMenuItem<int>(
                             value: cam.id,
@@ -280,7 +282,6 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                       ),
                       const SizedBox(height: 12),
 
-                      // Live feed preview
                       if (effectiveCameraId != null) ...[
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
@@ -315,9 +316,9 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppTheme.accentNeon.withOpacity(0.12),
+                              color: accent.withOpacity(0.12),
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppTheme.accentNeon),
+                              border: Border.all(color: accent),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -327,10 +328,10 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                                   child: Image.memory(_selectedBytes!, width: 44, height: 44, fit: BoxFit.cover),
                                 ),
                                 const SizedBox(width: 12),
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     "✓ Live photo captured! Click 'Complete Student Enrollment' below.",
-                                    style: TextStyle(color: AppTheme.accentNeon, fontSize: 12, fontWeight: FontWeight.bold),
+                                    style: TextStyle(color: accent, fontSize: 12, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ],
@@ -341,17 +342,16 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                         Container(
                           height: 200,
                           decoration: BoxDecoration(
-                            color: AppTheme.surfaceLight,
+                            color: surfaceLight,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Center(
-                            child: Text("No active cameras available. Please add/enable a camera first.", style: TextStyle(color: AppTheme.textMuted)),
+                          child: Center(
+                            child: Text("No active cameras available. Please add/enable a camera first.", style: TextStyle(color: textMuted)),
                           ),
                         ),
                     ],
                     const SizedBox(height: 24),
 
-                    // Inputs
                     TextFormField(
                       controller: _nameCtrl,
                       decoration: const InputDecoration(labelText: "Full Student Name *"),
@@ -367,7 +367,7 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                     DropdownButtonFormField<String>(
                       value: _department,
                       decoration: const InputDecoration(labelText: "Department"),
-                      dropdownColor: AppTheme.surfaceLight,
+                      dropdownColor: surfaceLight,
                       items: const [
                         DropdownMenuItem(value: "Computer Science", child: Text("Computer Science")),
                         DropdownMenuItem(value: "Electrical Eng", child: Text("Electrical Eng")),
@@ -378,25 +378,24 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                     ),
                     const SizedBox(height: 24),
 
-                    // Status Message
                     if (_statusMessage != null) ...[
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: _isSuccess ? AppTheme.accentNeon.withOpacity(0.15) : AppTheme.alertRed.withOpacity(0.15),
+                          color: _isSuccess ? accent.withOpacity(0.15) : alertColor.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: _isSuccess ? AppTheme.accentNeon : AppTheme.alertRed),
+                          border: Border.all(color: _isSuccess ? accent : alertColor),
                         ),
                         child: Row(
                           children: [
                             Icon(_isSuccess ? Icons.check_circle : Icons.error,
-                                color: _isSuccess ? AppTheme.accentNeon : AppTheme.alertRed),
+                                color: _isSuccess ? accent : alertColor),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 _statusMessage!,
                                 style: TextStyle(
-                                  color: _isSuccess ? AppTheme.accentNeon : AppTheme.alertRed,
+                                  color: _isSuccess ? accent : alertColor,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -407,7 +406,6 @@ class _EnrollmentScreenState extends State<EnrollmentScreen> {
                       const SizedBox(height: 20),
                     ],
 
-                    // Submit Button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
@@ -448,27 +446,32 @@ class _SourceToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = AppTheme.primaryOf(context);
+    final surfaceLight = AppTheme.surfaceLightOf(context);
+    final cardBorder = AppTheme.cardBorderOf(context);
+    final textMuted = AppTheme.textMutedOf(context);
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: isActive ? AppTheme.cyanPrimary.withOpacity(0.15) : AppTheme.surfaceLight,
+          color: isActive ? primary.withOpacity(0.15) : surfaceLight,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isActive ? AppTheme.cyanPrimary : AppTheme.cardBorder,
+            color: isActive ? primary : cardBorder,
             width: isActive ? 2 : 1,
           ),
         ),
         child: Column(
           children: [
-            Icon(icon, color: isActive ? AppTheme.cyanPrimary : AppTheme.textMuted, size: 28),
+            Icon(icon, color: isActive ? primary : textMuted, size: 28),
             const SizedBox(height: 6),
             Text(
               label,
               style: TextStyle(
-                color: isActive ? AppTheme.cyanPrimary : AppTheme.textMuted,
+                color: isActive ? primary : textMuted,
                 fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
                 fontSize: 12,
               ),

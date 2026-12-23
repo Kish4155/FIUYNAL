@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // Brand Color Palette
   static const Color background = Color(0xFF090D16);
   static const Color surface = Color(0xFF111827);
   static const Color surfaceLight = Color(0xFF1F2937);
@@ -19,6 +18,111 @@ class AppTheme {
   static const Color textSecondary = Color(0xFF9CA3AF);
   static const Color textMuted = Color(0xFF6B7280);
   static const Color cardBorder = Color(0x33374151);
+
+  static const Color lightBackground = Color(0xFFF1F5F9);
+  static const Color lightSurface = Color(0xFFFFFFFF);
+  static const Color lightSurfaceLight = Color(0xFFE2E8F0);
+  static const Color lightTextPrimary = Color(0xFF0F172A);
+  static const Color lightTextSecondary = Color(0xFF475569);
+  static const Color lightTextMuted = Color(0xFF64748B);
+  static const Color lightCardBorder = Color(0xFFCBD5E1);
+  static const Color lightCyanPrimary = Color(0xFF0284C7);
+  static const Color lightAccentGreen = Color(0xFF059669);
+  static const Color lightAlertRed = Color(0xFFE11D48);
+
+  static bool isDark(BuildContext context) => Theme.of(context).brightness == Brightness.dark;
+  static Color backgroundOf(BuildContext context) => isDark(context) ? background : lightBackground;
+  static Color surfaceOf(BuildContext context) => isDark(context) ? surface : lightSurface;
+  static Color surfaceLightOf(BuildContext context) => isDark(context) ? surfaceLight : lightSurfaceLight;
+  static Color textPrimaryOf(BuildContext context) => isDark(context) ? textPrimary : lightTextPrimary;
+  static Color textSecondaryOf(BuildContext context) => isDark(context) ? textSecondary : lightTextSecondary;
+  static Color textMutedOf(BuildContext context) => isDark(context) ? textMuted : lightTextMuted;
+  static Color cardBorderOf(BuildContext context) => isDark(context) ? cardBorder : lightCardBorder;
+  static Color primaryOf(BuildContext context) => isDark(context) ? cyanPrimary : lightCyanPrimary;
+  static Color accentOf(BuildContext context) => isDark(context) ? accentNeon : lightAccentGreen;
+  static Color alertOf(BuildContext context) => isDark(context) ? alertRed : lightAlertRed;
+
+  static ThemeData get lightTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: lightBackground,
+      primaryColor: lightCyanPrimary,
+      colorScheme: const ColorScheme.light(
+        primary: lightCyanPrimary,
+        secondary: blueSecondary,
+        surface: lightSurface,
+        error: lightAlertRed,
+        onPrimary: Colors.white,
+        onSurface: lightTextPrimary,
+      ),
+      textTheme: GoogleFonts.outfitTextTheme(ThemeData.light().textTheme).copyWith(
+        displayLarge: const TextStyle(color: lightTextPrimary, fontWeight: FontWeight.bold),
+        headlineMedium: const TextStyle(color: lightTextPrimary, fontWeight: FontWeight.bold),
+        titleLarge: const TextStyle(color: lightTextPrimary, fontWeight: FontWeight.w600),
+        bodyLarge: const TextStyle(color: lightTextPrimary),
+        bodyMedium: const TextStyle(color: lightTextSecondary),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: lightSurface,
+        foregroundColor: lightTextPrimary,
+        elevation: 0,
+        centerTitle: false,
+        iconTheme: IconThemeData(color: lightTextPrimary),
+      ),
+      cardTheme: CardThemeData(
+        color: lightSurface,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: lightCardBorder, width: 1),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: lightSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: lightCardBorder, width: 1),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: lightBackground,
+        hintStyle: const TextStyle(color: lightTextMuted),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: lightCardBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: lightCardBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: lightCyanPrimary, width: 2),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: lightCyanPrimary,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: lightCyanPrimary,
+          side: const BorderSide(color: lightCyanPrimary),
+        ),
+      ),
+      dropdownMenuTheme: const DropdownMenuThemeData(
+        textStyle: TextStyle(color: lightTextPrimary),
+      ),
+    );
+  }
 
   static ThemeData get darkTheme {
     return ThemeData(
@@ -92,7 +196,6 @@ class AppTheme {
     );
   }
 
-  // Linear Gradients
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [cyanPrimary, blueSecondary],
     begin: Alignment.topLeft,

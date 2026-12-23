@@ -71,7 +71,7 @@ class _MjpegViewerState extends State<MjpegViewer> {
       try {
         final uri = Uri.parse(ApiConfig.videoFrameUrl(widget.cameraId));
         final response = await _client.get(uri).timeout(const Duration(milliseconds: 2500));
-        
+
         if (!mounted || !_isStreaming) break;
 
         if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
@@ -82,10 +82,8 @@ class _MjpegViewerState extends State<MjpegViewer> {
             _isLoading = false;
           });
         } else if (response.statusCode == 204) {
-          // Camera active but frame warming up
           _consecutiveErrors = 0;
           if (_isLoading && _frameBytes == null) {
-            // Keep loading indicator
           }
         } else {
           _consecutiveErrors++;
@@ -106,8 +104,7 @@ class _MjpegViewerState extends State<MjpegViewer> {
           });
         }
       }
-      
-      // Target smooth 20-25 FPS refresh
+
       await Future.delayed(const Duration(milliseconds: 50));
     }
   }
@@ -193,7 +190,6 @@ class _MjpegViewerState extends State<MjpegViewer> {
               ),
             ),
 
-          // Live HUD Status Badge
           Positioned(
             top: 10,
             left: 10,

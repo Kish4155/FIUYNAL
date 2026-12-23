@@ -9,7 +9,6 @@ class ApiConfig {
     }
   }
 
-  // Endpoints
   static String get statsUrl => "$baseUrl/api/stats";
   static String get camerasUrl => "$baseUrl/api/cameras";
   static String get detectCamerasUrl => "$baseUrl/api/cameras/detect";
@@ -24,7 +23,7 @@ class ApiConfig {
   static String toggleCameraUrl(int cameraId) => "$baseUrl/api/cameras/$cameraId/toggle";
   static String cameraModeUrl(int cameraId) => "$baseUrl/api/cameras/$cameraId/mode";
   static String deleteCameraUrl(int cameraId) => "$baseUrl/api/cameras/$cameraId";
-  
+
   static String toggleStudentUrl(int studentId) => "$baseUrl/api/students/$studentId/toggle";
   static String deleteStudentUrl(int studentId) => "$baseUrl/api/students/$studentId";
   static String resolveAlertUrl(int alertId) => "$baseUrl/api/alerts/$alertId/resolve";
@@ -34,6 +33,9 @@ class ApiConfig {
     if (path.startsWith("http://") || path.startsWith("https://")) {
       return path;
     }
-    return "$baseUrl$path";
+    if (path.startsWith("/")) {
+      return "$baseUrl$path";
+    }
+    return "$baseUrl/$path";
   }
 }

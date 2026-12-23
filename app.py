@@ -1,4 +1,3 @@
-# Pure AI Backend Entrypoint
 from server import app
 
 if __name__ == "__main__":

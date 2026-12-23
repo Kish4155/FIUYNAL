@@ -35,14 +35,12 @@ with app.app_context():
     init_db()
     camera_manager.sync_cameras()
 
-# ----------------- STATIC ASSETS ROUTE -----------------
 
 @app.route("/static/uploads/<path:subdir>/<path:filename>")
 def serve_uploads(subdir, filename):
     folder = os.path.join(app.root_path, "static", "uploads", subdir)
     return send_from_directory(folder, filename)
 
-# ----------------- VIDEO STREAMING ROUTE -----------------
 
 def gen_mjpeg_stream(camera_id):
     """MJPEG Live Frame Streamer for Flutter mjpeg_viewer widget."""
@@ -73,7 +71,6 @@ def video_frame(camera_id):
             return resp
     return ('', 204)
 
-# ----------------- MULTI-MODAL AI FRAME INSPECTION API -----------------
 
 @app.route("/api/inspect_frame", methods=["POST"])
 def api_inspect_frame():
@@ -85,13 +82,11 @@ def api_inspect_frame():
     - Shoe / Footwear Detection
     """
     image_bgr = None
-    
-    # 1. Check if uploaded via file
+
     if 'photo' in request.files and request.files['photo'].filename != '':
         file = request.files['photo']
         file_bytes = np.frombuffer(file.read(), np.uint8)
         image_bgr = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
-    # 2. Check if JSON with base64
     else:
         data = request.json or {}
         image_b64 = data.get("image_base64", "")
@@ -108,7 +103,6 @@ def api_inspect_frame():
     if image_bgr is None:
         return jsonify({"success": False, "error": "No valid image data received for AI inspection"}), 400
 
-    # Fetch enrolled students
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("SELECT id, name, roll_no, department, face_embedding FROM students WHERE status='Active' AND face_enrolled=1")
@@ -133,10 +127,8 @@ def api_inspect_frame():
             except Exception:
                 pass
 
-    # Run complete multi-modal audit
     result = ai_engine.inspect_full_frame(image_bgr, enrolled)
-    
-    # Render HUD on inspection frame
+
     hud_frame = ai_engine.draw_hud(image_bgr.copy(), result.get("detections", []), camera_name="AI AUDIT INSPECTOR", mode="ALL")
     ret, jpeg = cv2.imencode('.jpg', hud_frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
     if ret:
@@ -144,7 +136,6 @@ def api_inspect_frame():
 
     return jsonify(result)
 
-# ----------------- CAMERA MANAGEMENT APIS -----------------
 
 @app.route("/api/cameras/detect", methods=["GET"])
 def api_detect_cameras():
@@ -158,11 +149,11 @@ def api_get_cameras():
     cursor.execute("SELECT * FROM cameras ORDER BY id ASC")
     rows = [dict(r) for r in cursor.fetchall()]
     conn.close()
-    
+
     for c in rows:
         stream = camera_manager.get_stream(c['id'])
         c['live_stats'] = stream.latest_stats if stream else {"status": "Offline", "fps": 0, "faces_count": 0}
-    
+
     return jsonify({"success": True, "cameras": rows})
 
 @app.route("/api/cameras", methods=["POST"])
@@ -197,7 +188,7 @@ def api_toggle_camera(camera_id):
     if not row:
         conn.close()
         return jsonify({"success": False, "error": "Camera not found"}), 404
-    
+
     new_status = "Inactive" if row['status'] == "Active" else "Active"
     cursor.execute("UPDATE cameras SET status=? WHERE id=?", (new_status, camera_id))
     conn.commit()
@@ -210,7 +201,7 @@ def api_toggle_camera(camera_id):
 def api_set_camera_mode(camera_id):
     data = request.json or {}
     mode = data.get("detection_mode", "all")
-    
+
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute("UPDATE cameras SET detection_mode=? WHERE id=?", (mode, camera_id))
@@ -231,7 +222,6 @@ def api_delete_camera(camera_id):
     camera_manager.sync_cameras()
     return jsonify({"success": True, "message": "Camera deleted"})
 
-# ----------------- STUDENT & ENROLLMENT APIS -----------------
 
 @app.route("/api/students", methods=["GET"])
 def api_get_students():
@@ -251,7 +241,7 @@ def api_enroll_student():
     status = data.get("status", "Active")
     image_b64 = data.get("image_base64")
     camera_id = data.get("camera_id")
-    
+
     if not name or not roll_no:
         return jsonify({"success": False, "error": "Name and Roll Number are required."}), 400
 
@@ -274,14 +264,13 @@ def api_enroll_student():
             cid = int(camera_id)
             stream = camera_manager.get_stream(cid)
             if stream:
-                # Wait briefly if stream just initialized
                 for _ in range(8):
                     raw = stream.get_raw_frame()
                     if raw is not None and raw.size > 0:
                         image_bgr = raw
                         break
                     time.sleep(0.08)
-                
+
                 if image_bgr is None:
                     jpeg_bytes = stream.get_jpeg()
                     if jpeg_bytes:
@@ -325,13 +314,12 @@ def api_enroll_student():
     except Exception as e:
         conn.close()
         return jsonify({"success": False, "error": f"Database error: {e}"}), 500
-    
+
     conn.close()
 
-    # Re-sync camera streams so facial recognition identifies the new student immediately
     camera_manager.sync_cameras()
     return jsonify({
-        "success": True, 
+        "success": True,
         "message": f"Student {name} ({roll_no}) enrolled successfully!",
         "student_id": student_id,
         "photo_path": photo_rel_path
@@ -346,7 +334,7 @@ def api_toggle_student(student_id):
     if not row:
         conn.close()
         return jsonify({"success": False, "error": "Student not found"}), 404
-    
+
     new_status = "Inactive" if row['status'] == "Active" else "Active"
     cursor.execute("UPDATE students SET status=? WHERE id=?", (new_status, student_id))
     conn.commit()
@@ -362,13 +350,12 @@ def api_delete_student(student_id):
     conn.close()
     return jsonify({"success": True, "message": "Student deleted"})
 
-# ----------------- ATTENDANCE & ALERTS APIS -----------------
 
 @app.route("/api/attendance", methods=["GET"])
 def api_get_attendance():
     limit = int(request.args.get("limit", 100))
     dept = request.args.get("department", "")
-    
+
     query = """
     SELECT a.id, a.timestamp, a.confidence, a.method, a.status,
            a.id_card_status, a.haircut_status, a.shoe_status, a.hair_length_ratio,
@@ -382,7 +369,7 @@ def api_get_attendance():
     if dept and dept != "All Departments":
         query += " WHERE s.department = ?"
         params.append(dept)
-        
+
     query += " ORDER BY a.id DESC LIMIT ?"
     params.append(limit)
 
@@ -412,7 +399,7 @@ def api_export_attendance():
     si = io.StringIO()
     writer = csv.writer(si)
     writer.writerow([
-        "Log ID", "Timestamp", "Student Name", "Roll Number", "Department", "Camera", 
+        "Log ID", "Timestamp", "Student Name", "Roll Number", "Department", "Camera",
         "ID Card Status", "Haircut / Grooming", "Shoe Compliance", "Face Confidence", "Attendance Status"
     ])
     for r in rows:
@@ -437,13 +424,19 @@ def api_get_alerts():
     if alert_type and alert_type != "all":
         query += " WHERE a.alert_type LIKE ?"
         params.append(f"%{alert_type}%")
-        
+
     query += " ORDER BY a.id DESC LIMIT 100"
 
     conn = get_db()
     cursor = conn.cursor()
     cursor.execute(query, params)
-    alerts = [dict(r) for r in cursor.fetchall()]
+    alerts = []
+    for r in cursor.fetchall():
+        item = dict(r)
+        snap = item.get("snapshot_path")
+        if snap and not (snap.startswith("http://") or snap.startswith("https://") or snap.startswith("/")):
+            item["snapshot_path"] = f"/static/uploads/alerts/{snap}"
+        alerts.append(item)
     conn.close()
     return jsonify({"success": True, "alerts": alerts})
 
@@ -456,13 +449,12 @@ def api_resolve_alert(alert_id):
     conn.close()
     return jsonify({"success": True, "message": "Alert marked as resolved"})
 
-# ----------------- SYSTEM STATS & COMPLIANCE ANALYTICS API -----------------
 
 @app.route("/api/stats", methods=["GET"])
 def api_get_stats():
     conn = get_db()
     cursor = conn.cursor()
-    
+
     cursor.execute("SELECT COUNT(*) FROM students WHERE status='Active'")
     total_students = cursor.fetchone()[0]
 
@@ -471,7 +463,7 @@ def api_get_stats():
 
     cursor.execute("SELECT COUNT(*) FROM cameras WHERE status='Active'")
     active_cameras = cursor.fetchone()[0]
-    
+
     cursor.execute("SELECT COUNT(*) FROM cameras")
     total_cameras = cursor.fetchone()[0]
 
@@ -481,7 +473,6 @@ def api_get_stats():
     cursor.execute("SELECT COUNT(*) FROM alerts WHERE is_resolved=0")
     unresolved_alerts = cursor.fetchone()[0]
 
-    # Specific violation counts
     cursor.execute("SELECT COUNT(*) FROM alerts WHERE is_resolved=0 AND alert_type LIKE '%ID%'")
     id_card_violations = cursor.fetchone()[0]
 
@@ -491,7 +482,6 @@ def api_get_stats():
     cursor.execute("SELECT COUNT(*) FROM alerts WHERE is_resolved=0 AND (alert_type LIKE '%Shoe%' OR alert_type LIKE '%Barefoot%')")
     shoe_violations = cursor.fetchone()[0]
 
-    # Today's compliance rates
     cursor.execute("SELECT COUNT(*) FROM attendance WHERE DATE(timestamp) = DATE('now', 'localtime')")
     total_logs_today = cursor.fetchone()[0]
 

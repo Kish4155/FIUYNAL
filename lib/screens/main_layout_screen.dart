@@ -61,35 +61,42 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
   }
 
   Widget _buildHeader(AppStateProvider state, bool isDesktop) {
+    final surfaceColor = AppTheme.surfaceOf(context);
+    final borderColor = AppTheme.cardBorderOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final primary = AppTheme.primaryOf(context);
+    final accent = AppTheme.accentOf(context);
+    final alertColor = AppTheme.alertOf(context);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: const BoxDecoration(
-        color: AppTheme.surface,
-        border: Border(bottom: BorderSide(color: AppTheme.cardBorder)),
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        border: Border(bottom: BorderSide(color: borderColor)),
       ),
       child: Row(
         children: [
           if (!isDesktop) ...[
-            const Icon(Icons.shield_rounded, color: AppTheme.cyanPrimary, size: 26),
+            Icon(Icons.shield_rounded, color: primary, size: 26),
             const SizedBox(width: 10),
-            const Text(
+            Text(
               "CAMPUS-EYE",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppTheme.textPrimary, letterSpacing: 1),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: textPrimary, letterSpacing: 1),
             ),
           ] else ...[
             Text(
               _navItems[_selectedIndex].label.toUpperCase(),
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: AppTheme.textPrimary, letterSpacing: 1.2),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: textPrimary, letterSpacing: 1.2),
             ),
           ],
           const Spacer(),
-          // Server Connection Badge
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: state.isConnected ? AppTheme.accentNeon.withOpacity(0.15) : AppTheme.alertRed.withOpacity(0.15),
+              color: state.isConnected ? accent.withOpacity(0.15) : alertColor.withOpacity(0.15),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: state.isConnected ? AppTheme.accentNeon : AppTheme.alertRed),
+              border: Border.all(color: state.isConnected ? accent : alertColor),
             ),
             child: Row(
               children: [
@@ -97,7 +104,7 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
                   width: 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: state.isConnected ? AppTheme.accentNeon : AppTheme.alertRed,
+                    color: state.isConnected ? accent : alertColor,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -105,7 +112,7 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
                 Text(
                   state.isConnected ? "SYSTEM ONLINE" : "DISCONNECTED",
                   style: TextStyle(
-                    color: state.isConnected ? AppTheme.accentNeon : AppTheme.alertRed,
+                    color: state.isConnected ? accent : alertColor,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -113,10 +120,18 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: () => state.toggleTheme(),
+            icon: Icon(
+              state.isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+              color: state.isDarkMode ? AppTheme.warningOrange : primary,
+            ),
+            tooltip: state.isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode",
+          ),
           IconButton(
             onPressed: () => state.refreshAllData(),
-            icon: const Icon(Icons.refresh_rounded, color: AppTheme.textSecondary),
+            icon: Icon(Icons.refresh_rounded, color: textSecondary),
             tooltip: "Refresh Server State",
           ),
         ],
@@ -125,16 +140,25 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
   }
 
   Widget _buildSidebar(AppStateProvider state) {
+    final surfaceColor = AppTheme.surfaceOf(context);
+    final borderColor = AppTheme.cardBorderOf(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final textMuted = AppTheme.textMutedOf(context);
+    final bgColor = AppTheme.backgroundOf(context);
+    final primary = AppTheme.primaryOf(context);
+    final accent = AppTheme.accentOf(context);
+    final alertColor = AppTheme.alertOf(context);
+
     return Container(
       width: 250,
-      decoration: const BoxDecoration(
-        color: AppTheme.surface,
-        border: Border(right: BorderSide(color: AppTheme.cardBorder)),
+      decoration: BoxDecoration(
+        color: surfaceColor,
+        border: Border(right: BorderSide(color: borderColor)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Brand Header
           Padding(
             padding: const EdgeInsets.all(20),
             child: Row(
@@ -150,23 +174,22 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
                       "CAMPUS-EYE",
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.textPrimary, letterSpacing: 1.2),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textPrimary, letterSpacing: 1.2),
                     ),
                     Text(
                       "AI Surveillance Hub",
-                      style: TextStyle(fontSize: 11, color: AppTheme.cyanPrimary),
+                      style: TextStyle(fontSize: 11, color: primary),
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          const Divider(color: AppTheme.cardBorder, height: 1),
+          Divider(color: borderColor, height: 1),
           const SizedBox(height: 16),
-          // Navigation Links
           Expanded(
             child: ListView.builder(
               itemCount: _navItems.length,
@@ -177,22 +200,22 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   child: Material(
-                    color: isSelected ? AppTheme.cyanPrimary.withOpacity(0.15) : Colors.transparent,
+                    color: isSelected ? primary.withOpacity(0.14) : Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
                     child: ListTile(
                       dense: true,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: isSelected ? const BorderSide(color: AppTheme.cyanPrimary, width: 1) : BorderSide.none,
+                        side: isSelected ? BorderSide(color: primary, width: 1) : BorderSide.none,
                       ),
                       leading: Icon(
                         isSelected ? item.activeIcon : item.icon,
-                        color: isSelected ? AppTheme.cyanPrimary : AppTheme.textSecondary,
+                        color: isSelected ? primary : textSecondary,
                       ),
                       title: Text(
                         item.label,
                         style: TextStyle(
-                          color: isSelected ? AppTheme.textPrimary : AppTheme.textSecondary,
+                          color: isSelected ? textPrimary : textSecondary,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                           fontSize: 14,
                         ),
@@ -201,7 +224,7 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
                           ? Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: AppTheme.alertRed,
+                                color: alertColor,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -217,24 +240,23 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
               },
             ),
           ),
-          // Footer
           Padding(
             padding: const EdgeInsets.all(16),
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.background,
+                color: bgColor,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.cardBorder),
+                border: Border.all(color: borderColor),
               ),
               child: Row(
-                children: const [
-                  Icon(Icons.memory, color: AppTheme.accentNeon, size: 18),
-                  SizedBox(width: 8),
+                children: [
+                  Icon(Icons.memory, color: accent, size: 18),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       "PyTorch MobileNetV3 Engine",
-                      style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                      style: TextStyle(color: textMuted, fontSize: 11),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -248,15 +270,19 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
   }
 
   Widget _buildBottomNavBar() {
+    final surfaceColor = AppTheme.surfaceOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final primary = AppTheme.primaryOf(context);
+
     return NavigationBar(
       selectedIndex: _selectedIndex,
       onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-      backgroundColor: AppTheme.surface,
-      indicatorColor: AppTheme.cyanPrimary.withOpacity(0.2),
+      backgroundColor: surfaceColor,
+      indicatorColor: primary.withOpacity(0.18),
       destinations: _navItems.map((item) {
         return NavigationDestination(
-          icon: Icon(item.icon, color: AppTheme.textSecondary),
-          selectedIcon: Icon(item.activeIcon, color: AppTheme.cyanPrimary),
+          icon: Icon(item.icon, color: textSecondary),
+          selectedIcon: Icon(item.activeIcon, color: primary),
           label: item.label,
         );
       }).toList(),

@@ -13,6 +13,12 @@ class StudentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = Provider.of<AppStateProvider>(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final textMuted = AppTheme.textMutedOf(context);
+    final surfaceLight = AppTheme.surfaceLightOf(context);
+    final cardBorder = AppTheme.cardBorderOf(context);
+    final accent = AppTheme.accentOf(context);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -21,20 +27,19 @@ class StudentsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top Bar
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "STUDENT ROSTER & FACIAL ENROLLMENT",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textPrimary),
                     ),
                     Text(
                       "${state.students.length} Total Enrolled Students",
-                      style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                      style: TextStyle(fontSize: 12, color: textMuted),
                     ),
                   ],
                 ),
@@ -52,16 +57,15 @@ class StudentsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // Filter Bar
             GlassCard(
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
                   Expanded(
                     child: TextField(
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: "Search student name or roll number...",
-                        prefixIcon: Icon(Icons.search, color: AppTheme.textMuted),
+                        prefixIcon: Icon(Icons.search, color: textMuted),
                       ),
                       onChanged: (val) => state.setSearchQuery(val),
                     ),
@@ -77,8 +81,8 @@ class StudentsScreen extends StatelessWidget {
                     ].contains(state.selectedDepartment)
                         ? state.selectedDepartment
                         : "All Departments",
-                    dropdownColor: AppTheme.surfaceLight,
-                    style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold),
+                    dropdownColor: surfaceLight,
+                    style: TextStyle(color: textPrimary, fontWeight: FontWeight.bold),
                     underline: const SizedBox.shrink(),
                     items: const [
                       DropdownMenuItem(value: "All Departments", child: Text("All Departments")),
@@ -96,12 +100,11 @@ class StudentsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // Students List Table
             if (state.students.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(40),
+              Padding(
+                padding: const EdgeInsets.all(40),
                 child: Center(
-                  child: Text("No students found matching filter criteria.", style: TextStyle(color: AppTheme.textMuted)),
+                  child: Text("No students found matching filter criteria.", style: TextStyle(color: textMuted)),
                 ),
               )
             else
@@ -111,7 +114,7 @@ class StudentsScreen extends StatelessWidget {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: state.students.length,
-                  separatorBuilder: (context, index) => const Divider(color: AppTheme.cardBorder, height: 1),
+                  separatorBuilder: (context, index) => Divider(color: cardBorder, height: 1),
                   itemBuilder: (context, index) {
                     final student = state.students[index];
                     final photoUrl = student.photoPath != null ? ApiConfig.fullImageUrl(student.photoPath) : null;
@@ -120,15 +123,15 @@ class StudentsScreen extends StatelessWidget {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       leading: CircleAvatar(
                         radius: 22,
-                        backgroundColor: AppTheme.surfaceLight,
-                        backgroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
-                        child: photoUrl == null ? const Icon(Icons.person, color: AppTheme.textSecondary) : null,
+                        backgroundColor: surfaceLight,
+                        backgroundImage: photoUrl != null && photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
+                        child: photoUrl == null || photoUrl.isEmpty ? Icon(Icons.person, color: textSecondary) : null,
                       ),
                       title: Row(
                         children: [
                           Text(
                             student.name,
-                            style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                            style: TextStyle(fontWeight: FontWeight.bold, color: textPrimary),
                           ),
                           const SizedBox(width: 10),
                           Container(
@@ -146,7 +149,7 @@ class StudentsScreen extends StatelessWidget {
                       ),
                       subtitle: Text(
                         "${student.department} • Registered: ${student.createdAt ?? 'N/A'}",
-                        style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                        style: TextStyle(color: textMuted, fontSize: 12),
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -156,15 +159,15 @@ class StudentsScreen extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               margin: const EdgeInsets.only(right: 12),
                               decoration: BoxDecoration(
-                                color: AppTheme.accentNeon.withOpacity(0.15),
+                                color: accent.withOpacity(0.15),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppTheme.accentNeon),
+                                border: Border.all(color: accent),
                               ),
-                              child: const Row(
+                              child: Row(
                                 children: [
-                                  Icon(Icons.face, color: AppTheme.accentNeon, size: 14),
-                                  SizedBox(width: 4),
-                                  Text("Face Enrolled", style: TextStyle(color: AppTheme.accentNeon, fontSize: 10, fontWeight: FontWeight.bold)),
+                                  Icon(Icons.face, color: accent, size: 14),
+                                  const SizedBox(width: 4),
+                                  Text("Face Enrolled", style: TextStyle(color: accent, fontSize: 10, fontWeight: FontWeight.bold)),
                                 ],
                               ),
                             ),
@@ -173,14 +176,14 @@ class StudentsScreen extends StatelessWidget {
                           IconButton(
                             icon: Icon(
                               student.status == "Active" ? Icons.toggle_on : Icons.toggle_off,
-                              color: student.status == "Active" ? AppTheme.accentNeon : AppTheme.textMuted,
+                              color: student.status == "Active" ? accent : textMuted,
                               size: 26,
                             ),
                             onPressed: () => state.toggleStudent(student.id),
                             tooltip: "Toggle Status",
                           ),
                           IconButton(
-                            icon: const Icon(Icons.delete_outline, color: AppTheme.textMuted, size: 20),
+                            icon: Icon(Icons.delete_outline, color: textMuted, size: 20),
                             onPressed: () => state.deleteStudent(student.id),
                             tooltip: "Delete Student",
                           ),

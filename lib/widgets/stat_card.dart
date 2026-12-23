@@ -22,6 +22,15 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+    final effectiveIconColor = !isDark && iconColor == AppTheme.cyanPrimary
+        ? AppTheme.lightCyanPrimary
+        : !isDark && iconColor == AppTheme.accentNeon
+            ? AppTheme.lightAccentGreen
+            : !isDark && iconColor == AppTheme.alertRed
+                ? AppTheme.lightAlertRed
+                : iconColor;
+
     return GlassCard(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -30,23 +39,26 @@ class StatCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title.toUpperCase(),
-                style: const TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.1,
+              Expanded(
+                child: Text(
+                  title.toUpperCase(),
+                  style: TextStyle(
+                    color: AppTheme.textSecondaryOf(context),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.1,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.15),
+                  color: effectiveIconColor.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: iconColor.withOpacity(0.3)),
+                  border: Border.all(color: effectiveIconColor.withOpacity(0.3)),
                 ),
-                child: Icon(icon, color: iconColor, size: 20),
+                child: Icon(icon, color: effectiveIconColor, size: 20),
               ),
             ],
           ),
@@ -54,17 +66,16 @@ class StatCard extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              color: AppTheme.textPrimary,
+              color: AppTheme.textPrimaryOf(context),
               fontSize: 26,
               fontWeight: FontWeight.w800,
-
             ),
           ),
           const SizedBox(height: 6),
           Text(
             subtext,
             style: TextStyle(
-              color: iconColor,
+              color: effectiveIconColor,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),

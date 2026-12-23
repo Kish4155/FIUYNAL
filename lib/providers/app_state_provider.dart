@@ -14,14 +14,14 @@ class AppStateProvider extends ChangeNotifier {
   List<StudentModel> _students = [];
   List<AttendanceRecord> _attendance = [];
   List<AlertModel> _alerts = [];
-  
+
   bool _isLoading = false;
   bool _isConnected = false;
+  bool _isDarkMode = true;
   String _selectedDepartment = "All Departments";
   String _searchQuery = "";
   Timer? _pollingTimer;
 
-  // Getters
   StatsModel get stats => _stats;
   List<CameraModel> get cameras => _cameras;
   List<StudentModel> get students => _filteredStudents;
@@ -29,6 +29,8 @@ class AppStateProvider extends ChangeNotifier {
   List<AlertModel> get alerts => _alerts;
   bool get isLoading => _isLoading;
   bool get isConnected => _isConnected;
+  bool get isDarkMode => _isDarkMode;
+  ThemeMode get themeMode => _isDarkMode ? ThemeMode.dark : ThemeMode.light;
   String get selectedDepartment => _selectedDepartment;
   String get searchQuery => _searchQuery;
 
@@ -38,11 +40,22 @@ class AppStateProvider extends ChangeNotifier {
 
   void init() {
     refreshAllData();
-    // Auto-refresh stats every 4 seconds
     _pollingTimer = Timer.periodic(const Duration(seconds: 4), (_) {
       fetchStats();
       fetchCameras();
+      fetchAlerts();
     });
+  }
+
+  void toggleTheme() {
+    _isDarkMode = !_isDarkMode;
+    notifyListeners();
+  }
+
+  void setDarkMode(bool isDark) {
+    if (_isDarkMode == isDark) return;
+    _isDarkMode = isDark;
+    notifyListeners();
   }
 
   @override
@@ -130,7 +143,6 @@ class AppStateProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Camera Mutations
   Future<bool> toggleCamera(int id) async {
     final success = await ApiService.toggleCamera(id);
     if (success) fetchCameras();
@@ -149,7 +161,6 @@ class AppStateProvider extends ChangeNotifier {
     return success;
   }
 
-  // Student Mutations
   Future<bool> toggleStudent(int id) async {
     final success = await ApiService.toggleStudent(id);
     if (success) fetchStudents();
@@ -162,7 +173,6 @@ class AppStateProvider extends ChangeNotifier {
     return success;
   }
 
-  // Alert Mutation
   Future<bool> resolveAlert(int id) async {
     final success = await ApiService.resolveAlert(id);
     if (success) {

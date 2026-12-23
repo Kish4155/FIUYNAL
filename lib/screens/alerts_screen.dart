@@ -12,6 +12,13 @@ class AlertsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = Provider.of<AppStateProvider>(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textMuted = AppTheme.textMutedOf(context);
+    final surfaceLight = AppTheme.surfaceLightOf(context);
+    final cardBorder = AppTheme.cardBorderOf(context);
+    final primary = AppTheme.primaryOf(context);
+    final alertColor = AppTheme.alertOf(context);
+    final accent = AppTheme.accentOf(context);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -20,37 +27,35 @@ class AlertsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "SECURITY ALERTS & INTRUSION AUDIT",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textPrimary),
                     ),
                     Text(
                       "${state.alerts.where((a) => !a.isResolved).length} Active Unresolved Alerts",
-                      style: const TextStyle(fontSize: 12, color: AppTheme.alertRed, fontWeight: FontWeight.bold),
+                      style: TextStyle(fontSize: 12, color: alertColor, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(Icons.refresh, color: AppTheme.cyanPrimary),
+                  icon: Icon(Icons.refresh, color: primary),
                   onPressed: () => state.fetchAlerts(),
                 ),
               ],
             ),
             const SizedBox(height: 20),
 
-            // Alerts Grid/List
             if (state.alerts.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(40),
+              Padding(
+                padding: const EdgeInsets.all(40),
                 child: Center(
-                  child: Text("No security threat alerts logged.", style: TextStyle(color: AppTheme.textMuted)),
+                  child: Text("No security threat alerts logged.", style: TextStyle(color: textMuted)),
                 ),
               )
             else
@@ -61,33 +66,44 @@ class AlertsScreen extends StatelessWidget {
                 separatorBuilder: (context, index) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final alert = state.alerts[index];
-                  final snapshotUrl = alert.snapshotPath != null ? ApiConfig.fullImageUrl(alert.snapshotPath) : null;
+                  final snapshotUrl = alert.snapshotPath != null ? ApiConfig.fullImageUrl(alert.snapshotPath) : "";
+                  final hasSnapshot = snapshotUrl.isNotEmpty;
 
                   return GlassCard(
                     padding: const EdgeInsets.all(16),
-                    borderColor: alert.isResolved ? AppTheme.cardBorder : AppTheme.alertRed.withOpacity(0.5),
+                    borderColor: alert.isResolved ? cardBorder : alertColor.withOpacity(0.5),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Snapshot image or Icon
-                        Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                            color: AppTheme.surfaceLight,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: alert.isResolved ? AppTheme.cardBorder : AppTheme.alertRed),
-                            image: snapshotUrl != null && snapshotUrl.isNotEmpty
-                                ? DecorationImage(image: NetworkImage(snapshotUrl), fit: BoxFit.cover)
-                                : null,
-                          ),
-                          child: snapshotUrl == null || snapshotUrl.isEmpty
-                              ? Icon(Icons.security, color: alert.isResolved ? AppTheme.textMuted : AppTheme.alertRed, size: 36)
+                        InkWell(
+                          onTap: hasSnapshot
+                              ? () => _showSnapshotDialog(context, alert.alertType, alert.description, alert.cameraName, alert.timestamp, snapshotUrl)
                               : null,
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            width: 92,
+                            height: 80,
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                              color: surfaceLight,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: alert.isResolved ? cardBorder : alertColor),
+                            ),
+                            child: hasSnapshot
+                                ? Image.network(
+                                    snapshotUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Icon(
+                                      Icons.broken_image_outlined,
+                                      color: alert.isResolved ? textMuted : alertColor,
+                                      size: 32,
+                                    ),
+                                  )
+                                : Icon(Icons.security, color: alert.isResolved ? textMuted : alertColor, size: 36),
+                          ),
                         ),
                         const SizedBox(width: 16),
 
-                        // Details
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,7 +113,7 @@ class AlertsScreen extends StatelessWidget {
                                   Text(
                                     alert.alertType.toUpperCase(),
                                     style: TextStyle(
-                                      color: alert.isResolved ? AppTheme.textMuted : AppTheme.alertRed,
+                                      color: alert.isResolved ? textMuted : alertColor,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
                                       letterSpacing: 1,
@@ -110,26 +126,25 @@ class AlertsScreen extends StatelessWidget {
                               const SizedBox(height: 6),
                               Text(
                                 alert.description,
-                                style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w500, fontSize: 14),
+                                style: TextStyle(color: textPrimary, fontWeight: FontWeight.w500, fontSize: 14),
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 "Location: ${alert.cameraName} (${alert.cameraLocation}) • ${alert.timestamp}",
-                                style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                                style: TextStyle(color: textMuted, fontSize: 11),
                               ),
                             ],
                           ),
                         ),
 
-                        // Actions
                         if (!alert.isResolved)
                           ElevatedButton.icon(
                             onPressed: () => state.resolveAlert(alert.id),
                             icon: const Icon(Icons.check, size: 16),
                             label: const Text("Resolve"),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.accentNeon,
-                              foregroundColor: Colors.black,
+                              backgroundColor: accent,
+                              foregroundColor: AppTheme.isDark(context) ? Colors.black : Colors.white,
                             ),
                           ),
                       ],
@@ -138,6 +153,74 @@ class AlertsScreen extends StatelessWidget {
                 },
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _showSnapshotDialog(
+    BuildContext context,
+    String title,
+    String description,
+    String cameraName,
+    String timestamp,
+    String imageUrl,
+  ) {
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textMuted = AppTheme.textMutedOf(context);
+    final alertColor = AppTheme.alertOf(context);
+    final surfaceLight = AppTheme.surfaceLightOf(context);
+
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 680),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      title.toUpperCase(),
+                      style: TextStyle(color: alertColor, fontWeight: FontWeight.bold, fontSize: 15),
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close, color: textMuted),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 420),
+                  child: Container(
+                    width: double.infinity,
+                    color: surfaceLight,
+                    child: Image.network(
+                      imageUrl,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => Padding(
+                        padding: const EdgeInsets.all(40),
+                        child: Icon(Icons.broken_image_outlined, color: textMuted, size: 48),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(description, style: TextStyle(color: textPrimary, fontSize: 13, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 4),
+              Text("$cameraName • $timestamp", style: TextStyle(color: textMuted, fontSize: 11)),
+            ],
+          ),
         ),
       ),
     );

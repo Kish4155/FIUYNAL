@@ -13,6 +13,13 @@ class AttendanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = Provider.of<AppStateProvider>(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textMuted = AppTheme.textMutedOf(context);
+    final textSecondary = AppTheme.textSecondaryOf(context);
+    final surfaceLight = AppTheme.surfaceLightOf(context);
+    final cardBorder = AppTheme.cardBorderOf(context);
+    final primary = AppTheme.primaryOf(context);
+    final accent = AppTheme.accentOf(context);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -21,26 +28,24 @@ class AttendanceScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Bar
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "ATTENDANCE LEDGER & AUDIT TRAIL",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textPrimary),
                     ),
                     Text(
                       "${state.attendance.length} Total Verification Logs",
-                      style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                      style: TextStyle(fontSize: 12, color: textMuted),
                     ),
                   ],
                 ),
                 ElevatedButton.icon(
                   onPressed: () {
-                    // Open CSV Export URL in browser or inform user
                     final exportUrl = ApiConfig.exportAttendanceUrl;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text("Export URL: $exportUrl")),
@@ -49,22 +54,21 @@ class AttendanceScreen extends StatelessWidget {
                   icon: const Icon(Icons.download, size: 18),
                   label: const Text("Export CSV Ledger"),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.accentNeon,
-                    foregroundColor: Colors.black,
+                    backgroundColor: accent,
+                    foregroundColor: AppTheme.isDark(context) ? Colors.black : Colors.white,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 20),
 
-            // Department Filter Bar
             GlassCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
-                  const Icon(Icons.filter_list, color: AppTheme.cyanPrimary),
+                  Icon(Icons.filter_list, color: primary),
                   const SizedBox(width: 12),
-                  const Text("Filter Department: ", style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text("Filter Department: ", style: TextStyle(fontWeight: FontWeight.bold, color: textPrimary)),
                   const SizedBox(width: 12),
                   DropdownButton<String>(
                     value: const [
@@ -76,9 +80,9 @@ class AttendanceScreen extends StatelessWidget {
                     ].contains(state.selectedDepartment)
                         ? state.selectedDepartment
                         : "All Departments",
-                    dropdownColor: AppTheme.surfaceLight,
+                    dropdownColor: surfaceLight,
                     underline: const SizedBox.shrink(),
-                    style: const TextStyle(color: AppTheme.cyanPrimary, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: primary, fontWeight: FontWeight.bold),
                     items: const [
                       DropdownMenuItem(value: "All Departments", child: Text("All Departments")),
                       DropdownMenuItem(value: "Computer Science", child: Text("Computer Science")),
@@ -95,12 +99,11 @@ class AttendanceScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // Logs Table
             if (state.attendance.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(40),
+              Padding(
+                padding: const EdgeInsets.all(40),
                 child: Center(
-                  child: Text("No attendance records found.", style: TextStyle(color: AppTheme.textMuted)),
+                  child: Text("No attendance records found.", style: TextStyle(color: textMuted)),
                 ),
               )
             else
@@ -110,7 +113,7 @@ class AttendanceScreen extends StatelessWidget {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: state.attendance.length,
-                  separatorBuilder: (context, index) => const Divider(color: AppTheme.cardBorder, height: 1),
+                  separatorBuilder: (context, index) => Divider(color: cardBorder, height: 1),
                   itemBuilder: (context, index) {
                     final log = state.attendance[index];
                     final photoUrl = log.photoPath != null ? ApiConfig.fullImageUrl(log.photoPath) : null;
@@ -120,31 +123,30 @@ class AttendanceScreen extends StatelessWidget {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       leading: CircleAvatar(
                         radius: 20,
-                        backgroundColor: AppTheme.surfaceLight,
-                        backgroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
-                        child: photoUrl == null ? const Icon(Icons.person, color: AppTheme.textSecondary) : null,
+                        backgroundColor: surfaceLight,
+                        backgroundImage: photoUrl != null && photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
+                        child: photoUrl == null || photoUrl.isEmpty ? Icon(Icons.person, color: textSecondary) : null,
                       ),
                       title: Row(
                         children: [
-                          Text(log.studentName, style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
+                          Text(log.studentName, style: TextStyle(fontWeight: FontWeight.bold, color: textPrimary)),
                           const SizedBox(width: 8),
                           Text("(${log.rollNo})", style: const TextStyle(color: AppTheme.blueSecondary, fontSize: 12)),
                         ],
                       ),
                       subtitle: Text(
                         "${log.department} • ${log.cameraName} (${log.cameraLocation}) • ${log.timestamp}",
-                        style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                        style: TextStyle(color: textMuted, fontSize: 11),
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          // Confidence meter
                           Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text("$confPercent% Match", style: const TextStyle(color: AppTheme.cyanPrimary, fontWeight: FontWeight.bold, fontSize: 12)),
-                              Text(log.method, style: const TextStyle(color: AppTheme.textMuted, fontSize: 10)),
+                              Text("$confPercent% Match", style: TextStyle(color: primary, fontWeight: FontWeight.bold, fontSize: 12)),
+                              Text(log.method, style: TextStyle(color: textMuted, fontSize: 10)),
                             ],
                           ),
                           const SizedBox(width: 16),

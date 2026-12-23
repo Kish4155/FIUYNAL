@@ -24,6 +24,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = Provider.of<AppStateProvider>(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textMuted = AppTheme.textMutedOf(context);
+    final primary = AppTheme.primaryOf(context);
+    final accent = AppTheme.accentOf(context);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -35,35 +39,72 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   "APPLICATION & SERVER CONFIGURATION",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textPrimary),
                 ),
                 const SizedBox(height: 20),
 
-                // Backend Host Settings Card
+                GlassCard(
+                  child: Row(
+                    children: [
+                      Icon(
+                        state.isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                        color: state.isDarkMode ? AppTheme.warningOrange : primary,
+                        size: 26,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Appearance",
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textPrimary),
+                            ),
+                            Text(
+                              state.isDarkMode ? "Dark Mode enabled" : "Light Mode enabled",
+                              style: TextStyle(color: textMuted, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: !state.isDarkMode,
+                        activeColor: primary,
+                        onChanged: (isLight) => state.setDarkMode(!isLight),
+                      ),
+                      Text(
+                        "Light",
+                        style: TextStyle(color: textPrimary, fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+
                 GlassCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
-                          Icon(Icons.dns, color: AppTheme.cyanPrimary),
-                          SizedBox(width: 10),
-                          Text("Flask Backend Endpoint", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        children: [
+                          Icon(Icons.dns, color: primary),
+                          const SizedBox(width: 10),
+                          Text("Flask Backend Endpoint", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textPrimary)),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        "Set the IP address of the machine running python run_app.py (e.g. http://127.0.0.1:5050 or http://192.168.x.x:5050 for mobile testing).",
-                        style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                      Text(
+                        "Set the IP address of the machine running python server.py (e.g. http://127.0.0.1:5050 or http://192.168.x.x:5050 for mobile testing).",
+                        style: TextStyle(color: textMuted, fontSize: 12),
                       ),
                       const SizedBox(height: 16),
                       TextField(
                         controller: _urlCtrl,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: "Server Base URL",
-                          prefixIcon: Icon(Icons.link, color: AppTheme.cyanPrimary),
+                          prefixIcon: Icon(Icons.link, color: primary),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -85,8 +126,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             icon: const Icon(Icons.sync, size: 16),
                             label: const Text("Ping Server"),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppTheme.cyanPrimary,
-                              side: const BorderSide(color: AppTheme.cyanPrimary),
+                              foregroundColor: primary,
+                              side: BorderSide(color: primary),
                             ),
                           ),
                         ],
@@ -96,16 +137,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                // About & System Info
                 GlassCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        children: const [
-                          Icon(Icons.info_outline, color: AppTheme.accentNeon),
-                          SizedBox(width: 10),
-                          Text("CAMPUS-EYE Cross-Platform Hub", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        children: [
+                          Icon(Icons.info_outline, color: accent),
+                          const SizedBox(width: 10),
+                          Text("CAMPUS-EYE Cross-Platform Hub", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textPrimary)),
                         ],
                       ),
                       const SizedBox(height: 16),

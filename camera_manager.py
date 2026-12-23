@@ -15,17 +15,16 @@ class CameraStream:
         self.source_type = source_type
         self.source_url = source_url
         self.location = location
-        self.detection_mode = detection_mode # 'all', 'attendance_only', 'intruders', 'id_card', 'grooming', 'shoes', 'crowding', 'disabled'
+        self.detection_mode = detection_mode
         self.capacity_limit = capacity_limit
-        
+
         self.cap = None
         self.running = False
         self.lock = threading.Lock()
         self.latest_jpeg = None
         self.latest_raw_frame = None
         self.thread = None
-        
-        # Load sample portrait for simulated feeds
+
         self.sim_portrait = None
         try:
             face_file = os.path.join(os.path.dirname(__file__), "static", "uploads", "faces", "651_1788261597.jpg")
@@ -33,10 +32,9 @@ class CameraStream:
                 self.sim_portrait = cv2.imread(face_file)
         except Exception:
             pass
-        
-        # Cooldown trackers to prevent database spamming
-        self.last_attendance_time = {} # student_id -> timestamp
-        self.last_alert_time = {}      # alert_type -> timestamp
+
+        self.last_attendance_time = {}
+        self.last_alert_time = {}
         self.latest_stats = {
             "faces_count": 0,
             "fps": 0,
@@ -74,7 +72,6 @@ class CameraStream:
                         if cap is not None and cap.isOpened():
                             cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
                             cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-                            # Warm up sensor with a few reads
                             for _ in range(5):
                                 ret, f = cap.read()
                                 if ret and f is not None:
@@ -99,27 +96,23 @@ class CameraStream:
         """Generates dynamic surveillance feed with AI sensor visuals if physical webcam is offline."""
         w, h = 640, 420
         frame = np.full((h, w, 3), (16, 20, 26), dtype=np.uint8)
-        
-        # Perspective floor grid
+
         grid_color = (40, 50, 60)
         for i in range(1, 10):
             y = int(h * 0.42 + (i * i * h * 0.0055))
             cv2.line(frame, (0, y), (w, y), grid_color, 1)
-        
+
         for i in range(-6, 7):
             cv2.line(frame, (w // 2 + i * 35, int(h * 0.42)), (w // 2 + i * 220, h), grid_color, 1)
-        
-        # Tech crosshair & ambient status
+
         cv2.putText(frame, f"FEED: {self.name.upper()}", (25, 65), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (95, 227, 214), 1)
         cv2.putText(frame, f"ZONE: {self.location.upper()} | MODE: {self.detection_mode.upper()}", (25, 88), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (140, 160, 180), 1)
         cv2.putText(frame, "MULTI-MODAL SENSORS ONLINE // FACE + ID + HAIR + SHOES", (25, 110), cv2.FONT_HERSHEY_SIMPLEX, 0.35, (80, 110, 130), 1)
-        
-        # Dynamic pulse radar
+
         pulse = int(abs(np.sin(frame_idx * 0.06)) * 45) + 30
         cv2.circle(frame, (w // 2, h // 2 + 40), pulse, (35, 55, 65), 1)
         cv2.circle(frame, (w // 2, h // 2 + 40), 4, (95, 227, 214), -1)
-        
-        # Simulated scanned target box & portrait
+
         sim_x = int(w // 2 - 45 + np.sin(frame_idx * 0.03) * 50)
         sim_y = int(h * 0.30)
         box_w, box_h = 90, 110
@@ -131,7 +124,7 @@ class CameraStream:
                 pass
         cv2.rectangle(frame, (sim_x, sim_y), (sim_x + box_w, sim_y + box_h), (95, 227, 214), 1)
         cv2.putText(frame, "SIM SCAN: ID [OK] HAIR [REG] SHOES [WORN]", (sim_x - 30, sim_y + box_h + 18), cv2.FONT_HERSHEY_SIMPLEX, 0.32, (95, 227, 214), 1)
-        
+
         return frame
 
     def _get_enrolled_students(self):
@@ -142,7 +135,7 @@ class CameraStream:
             cursor.execute("SELECT id, name, roll_no, department, face_embedding FROM students WHERE status='Active' AND face_enrolled=1")
             rows = cursor.fetchall()
             conn.close()
-            
+
             enrolled = []
             for r in rows:
                 if r['face_embedding']:
@@ -167,11 +160,10 @@ class CameraStream:
 
     def _log_attendance(self, student_id, confidence, id_card_status, haircut_status, shoe_status, hair_length_ratio):
         now_ts = time.time()
-        # Cooldown: log once every 3 minutes per student per camera
         if student_id in self.last_attendance_time:
             if now_ts - self.last_attendance_time[student_id] < 180:
                 return
-        
+
         self.last_attendance_time[student_id] = now_ts
         try:
             conn = get_db()
@@ -188,13 +180,12 @@ class CameraStream:
 
     def _log_alert(self, alert_type, description, confidence, frame=None):
         now_ts = time.time()
-        # Cooldown: log once every 40 seconds per alert type
         if alert_type in self.last_alert_time:
             if now_ts - self.last_alert_time[alert_type] < 40:
                 return
-        
+
         self.last_alert_time[alert_type] = now_ts
-        
+
         snapshot_filename = None
         if frame is not None:
             try:
@@ -205,7 +196,7 @@ class CameraStream:
                 cv2.imwrite(save_path, frame)
             except Exception as e:
                 print(f"[CameraStream] Snapshot save error: {e}")
-                
+
         try:
             conn = get_db()
             cursor = conn.cursor()
@@ -224,7 +215,7 @@ class CameraStream:
         frame_idx = 0
         last_fps_time = time.time()
         fps_count = 0
-        
+
         enrolled_cache = self._get_enrolled_students()
         last_cache_update = time.time()
 
@@ -257,7 +248,6 @@ class CameraStream:
                         self.cap = self._open_capture()
                         consecutive_failures = 0
             elif self.cap is None and frame_idx % 60 == 0:
-                # Periodic retry to open physical camera if offline
                 self.cap = self._open_capture()
 
             if frame is None:
@@ -266,36 +256,31 @@ class CameraStream:
             else:
                 self.latest_stats["status"] = "Active Live Stream"
 
-            # Multi-Modal AI Detection (Face, ID Card, Haircut, Shoes)
             detections = []
             if self.detection_mode != "disabled":
-                # Run full frame multi-modal inspection
                 inspection = ai_engine.inspect_full_frame(frame, enrolled_cache)
                 detections = inspection.get("detections", [])
                 self.latest_stats["faces_count"] = len(detections)
-                
-                # Check Overcrowding
+
                 if len(detections) > self.capacity_limit and self.detection_mode in ["all", "crowding"]:
                     desc = f"Capacity exceeded at {self.location}. Limit: {self.capacity_limit}, Current: {len(detections)} persons."
                     self._log_alert("Crowding", desc, 0.95, frame)
 
-                # Process detections for compliance & attendance
                 for det in detections:
                     face = det.get('face', {})
                     id_card = det.get('id_card', {})
                     haircut = det.get('haircut', {})
                     shoes = det.get('shoes', {})
-                    
+
                     matched_student = face.get('student')
                     score = face.get('confidence', 0.0) / 100.0
-                    
-                    # 1. Attendance & Face Identification
+
                     if matched_student and self.detection_mode in ["all", "attendance_only"]:
                         id_status = "Detected" if id_card.get('detected') else "Missing"
                         hair_status = haircut.get('status', 'Short (Regulation)')
                         shoe_status = shoes.get('status', 'Shoes Worn')
                         ratio = haircut.get('hair_length_ratio', 0.25)
-                        
+
                         self._log_attendance(
                             student_id=matched_student['id'],
                             confidence=score,
@@ -304,38 +289,31 @@ class CameraStream:
                             shoe_status=shoe_status,
                             hair_length_ratio=ratio
                         )
-                    
-                    # 2. Alert: Unregistered Person
+
                     if not matched_student and self.detection_mode in ["all", "intruders"]:
                         desc = f"Unregistered individual detected in {self.location} zone."
                         self._log_alert("Unregistered Person", desc, 0.82, frame)
-                    
-                    # 3. Alert: Missing ID Card
+
                     if not id_card.get('detected') and self.detection_mode in ["all", "id_card"]:
                         target_name = matched_student['name'] if matched_student else "Individual"
                         desc = f"{target_name} spotted without required ID Card badge at {self.location}."
                         self._log_alert("Missing ID Card", desc, 0.90, frame)
-                    
-                    # 4. Alert: Haircut / Grooming Violation
+
                     if not haircut.get('compliant', True) and self.detection_mode in ["all", "grooming"]:
                         target_name = matched_student['name'] if matched_student else "Student"
                         desc = f"Grooming Alert: {target_name} exceeds regulation haircut length ({haircut.get('hair_length_ratio')} ratio) at {self.location}."
                         self._log_alert("Haircut Violation", desc, 0.86, frame)
-                    
-                    # 5. Alert: Shoe / Footwear Violation
+
                     if shoes.get('detected') is False and self.detection_mode in ["all", "shoes"]:
                         target_name = matched_student['name'] if matched_student else "Individual"
                         desc = f"Footwear Violation: {target_name} detected barefoot or wearing non-regulation slippers at {self.location}."
                         self._log_alert("Barefoot / Missing Shoes", desc, 0.89, frame)
 
-            # Store raw unannotated frame for clean enrollment capture
             with self.lock:
                 self.latest_raw_frame = frame.copy()
 
-            # Render Cyberpunk AI HUD on the live stream
             hud_frame = ai_engine.draw_hud(frame, detections, camera_name=self.name, mode=self.detection_mode)
-            
-            # Encode JPEG
+
             ret, jpeg = cv2.imencode('.jpg', hud_frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
             if ret:
                 with self.lock:

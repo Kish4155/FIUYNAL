@@ -9,7 +9,6 @@ import '../models/alert_model.dart';
 import '../models/stats_model.dart';
 
 class ApiService {
-  // Fetch System Stats
   static Future<StatsModel?> getStats() async {
     try {
       final response = await http.get(Uri.parse(ApiConfig.statsUrl)).timeout(const Duration(seconds: 5));
@@ -25,7 +24,6 @@ class ApiService {
     return null;
   }
 
-  // Fetch Cameras
   static Future<List<CameraModel>> getCameras() async {
     try {
       final response = await http.get(Uri.parse(ApiConfig.camerasUrl)).timeout(const Duration(seconds: 5));
@@ -42,7 +40,6 @@ class ApiService {
     return [];
   }
 
-  // Detect Available Webcams on Host
   static Future<List<dynamic>> detectCameras() async {
     try {
       final response = await http.get(Uri.parse(ApiConfig.detectCamerasUrl));
@@ -58,7 +55,6 @@ class ApiService {
     return [];
   }
 
-  // Add New Camera
   static Future<bool> addCamera({
     required String name,
     required String sourceType,
@@ -90,7 +86,6 @@ class ApiService {
     return false;
   }
 
-  // Toggle Camera
   static Future<bool> toggleCamera(int cameraId) async {
     try {
       final response = await http.post(Uri.parse(ApiConfig.toggleCameraUrl(cameraId)));
@@ -104,7 +99,6 @@ class ApiService {
     return false;
   }
 
-  // Set Camera Mode
   static Future<bool> setCameraMode(int cameraId, String mode) async {
     try {
       final response = await http.post(
@@ -122,7 +116,6 @@ class ApiService {
     return false;
   }
 
-  // Delete Camera
   static Future<bool> deleteCamera(int cameraId) async {
     try {
       final response = await http.delete(Uri.parse(ApiConfig.deleteCameraUrl(cameraId)));
@@ -136,7 +129,6 @@ class ApiService {
     return false;
   }
 
-  // Fetch Students
   static Future<List<StudentModel>> getStudents() async {
     try {
       final response = await http.get(Uri.parse(ApiConfig.studentsUrl)).timeout(const Duration(seconds: 5));
@@ -153,7 +145,6 @@ class ApiService {
     return [];
   }
 
-  // Enroll Student Face (Multipart / Base64 / Bytes)
   static Future<Map<String, dynamic>> enrollStudent({
     required String name,
     required String rollNo,
@@ -165,8 +156,7 @@ class ApiService {
   }) async {
     try {
       final uri = Uri.parse(ApiConfig.enrollStudentUrl);
-      
-      // 1. If base64 provided, use fast JSON POST
+
       if (imageBase64 != null && imageBase64.isNotEmpty) {
         final response = await http.post(
           uri,
@@ -184,7 +174,6 @@ class ApiService {
         }
       }
 
-      // 2. Otherwise use Multipart for Bytes or File
       final request = http.MultipartRequest("POST", uri);
       request.fields['name'] = name;
       request.fields['roll_no'] = rollNo;
@@ -213,7 +202,6 @@ class ApiService {
     return {"success": false, "error": "Server error"};
   }
 
-  // Enroll Student Face directly from a Live Camera Feed
   static Future<Map<String, dynamic>> enrollStudentFromCamera({
     required String name,
     required String rollNo,
@@ -243,7 +231,6 @@ class ApiService {
     return {"success": false, "error": "Server error"};
   }
 
-  // Toggle Student Status
   static Future<bool> toggleStudent(int studentId) async {
     try {
       final response = await http.post(Uri.parse(ApiConfig.toggleStudentUrl(studentId)));
@@ -257,7 +244,6 @@ class ApiService {
     return false;
   }
 
-  // Delete Student
   static Future<bool> deleteStudent(int studentId) async {
     try {
       final response = await http.delete(Uri.parse(ApiConfig.deleteStudentUrl(studentId)));
@@ -271,7 +257,6 @@ class ApiService {
     return false;
   }
 
-  // Fetch Attendance Records
   static Future<List<AttendanceRecord>> getAttendance({String? department, int limit = 100}) async {
     try {
       String url = "${ApiConfig.attendanceUrl}?limit=$limit";
@@ -292,7 +277,6 @@ class ApiService {
     return [];
   }
 
-  // Fetch Security Alerts
   static Future<List<AlertModel>> getAlerts() async {
     try {
       final response = await http.get(Uri.parse(ApiConfig.alertsUrl)).timeout(const Duration(seconds: 5));
@@ -309,7 +293,6 @@ class ApiService {
     return [];
   }
 
-  // Resolve Alert
   static Future<bool> resolveAlert(int alertId) async {
     try {
       final response = await http.post(Uri.parse(ApiConfig.resolveAlertUrl(alertId)));

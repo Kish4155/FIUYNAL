@@ -14,11 +14,10 @@ def get_db():
 def init_db():
     os.makedirs(os.path.join(os.path.dirname(__file__), "static", "uploads", "faces"), exist_ok=True)
     os.makedirs(os.path.join(os.path.dirname(__file__), "static", "uploads", "alerts"), exist_ok=True)
-    
+
     conn = get_db()
     cursor = conn.cursor()
-    
-    # Students table
+
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS students (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -35,23 +34,21 @@ def init_db():
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """)
-    
-    # Cameras table
+
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS cameras (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
-        source_type TEXT DEFAULT 'device', -- 'device', 'ip', 'simulated'
-        source_url TEXT NOT NULL, -- '0', '1', 'rtsp://...', 'sim_gate'
+        source_type TEXT DEFAULT 'device',
+        source_url TEXT NOT NULL,
         location TEXT NOT NULL,
-        status TEXT DEFAULT 'Active', -- 'Active', 'Inactive'
-        detection_mode TEXT DEFAULT 'all', -- 'all', 'attendance_only', 'intruders', 'id_card', 'grooming', 'shoes', 'crowding'
+        status TEXT DEFAULT 'Active',
+        detection_mode TEXT DEFAULT 'all',
         capacity_limit INTEGER DEFAULT 10,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
     """)
-    
-    # Attendance & Multi-Modal Compliance Ledger
+
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS attendance (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -69,14 +66,13 @@ def init_db():
         FOREIGN KEY (camera_id) REFERENCES cameras(id) ON DELETE CASCADE
     )
     """)
-    
-    # Security & Compliance Alerts table
+
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS alerts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         camera_id INTEGER NOT NULL,
         timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        alert_type TEXT NOT NULL, -- 'Missing ID Card', 'Haircut Violation', 'Barefoot / Missing Shoes', 'Unregistered Person', 'Crowding'
+        alert_type TEXT NOT NULL,
         description TEXT NOT NULL,
         confidence REAL DEFAULT 0.0,
         snapshot_path TEXT,
@@ -84,10 +80,9 @@ def init_db():
         FOREIGN KEY (camera_id) REFERENCES cameras(id) ON DELETE CASCADE
     )
     """)
-    
+
     conn.commit()
-    
-    # Check if columns exist in existing DB (for migrations)
+
     cursor.execute("PRAGMA table_info(attendance)")
     att_cols = [r[1] for r in cursor.fetchall()]
     if 'id_card_status' not in att_cols:
@@ -110,7 +105,6 @@ def init_db():
 
     conn.commit()
 
-    # Seed sample cameras if empty
     cursor.execute("SELECT COUNT(*) FROM cameras")
     if cursor.fetchone()[0] == 0:
         cursor.executemany("""
@@ -124,8 +118,7 @@ def init_db():
             ("Auditorium North Wing", "simulated", "sim_auditorium", "Main Auditorium Hallway", "Active", "crowding", 25)
         ])
         conn.commit()
-        
-    # Seed sample students if empty
+
     cursor.execute("SELECT COUNT(*) FROM students")
     if cursor.fetchone()[0] == 0:
         cursor.executemany("""
@@ -142,7 +135,6 @@ def init_db():
         ])
         conn.commit()
 
-    # Seed sample compliance alerts if empty
     cursor.execute("SELECT COUNT(*) FROM alerts")
     if cursor.fetchone()[0] == 0:
         cursor.executemany("""

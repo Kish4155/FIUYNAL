@@ -19,10 +19,13 @@ class CampusEyeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final state = Provider.of<AppStateProvider>(context);
     return MaterialApp(
       title: 'CAMPUS-EYE // AI Surveillance Hub',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: state.themeMode,
       home: const MainLayoutScreen(),
     );
   }

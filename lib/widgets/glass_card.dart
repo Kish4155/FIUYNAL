@@ -21,16 +21,17 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
     Widget cardContent = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: backgroundColor ?? AppTheme.surface.withOpacity(0.85),
+        color: backgroundColor ?? (isDark ? AppTheme.surface.withOpacity(0.85) : AppTheme.lightSurface),
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: borderColor ?? AppTheme.cardBorder),
+        border: Border.all(color: borderColor ?? AppTheme.cardBorderOf(context)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 12,
+            color: isDark ? Colors.black.withOpacity(0.3) : const Color(0x140F172A),
+            blurRadius: isDark ? 12 : 14,
             offset: const Offset(0, 4),
           ),
         ],

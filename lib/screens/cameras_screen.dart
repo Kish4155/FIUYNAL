@@ -13,6 +13,13 @@ class CamerasScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = Provider.of<AppStateProvider>(context);
+    final textPrimary = AppTheme.textPrimaryOf(context);
+    final textMuted = AppTheme.textMutedOf(context);
+    final surfaceLight = AppTheme.surfaceLightOf(context);
+    final cardBorder = AppTheme.cardBorderOf(context);
+    final primary = AppTheme.primaryOf(context);
+    final accent = AppTheme.accentOf(context);
+    final alertColor = AppTheme.alertOf(context);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -21,20 +28,19 @@ class CamerasScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Bar & Actions
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "SURVEILLANCE CAMERAS",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textPrimary),
                     ),
                     Text(
                       "${state.cameras.where((c) => c.status == 'Active').length} / ${state.cameras.length} Feeds Online",
-                      style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                      style: TextStyle(fontSize: 12, color: textMuted),
                     ),
                   ],
                 ),
@@ -45,8 +51,8 @@ class CamerasScreen extends StatelessWidget {
                       icon: const Icon(Icons.search, size: 18),
                       label: const Text("Scan Hardware"),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.cyanPrimary,
-                        side: const BorderSide(color: AppTheme.cyanPrimary),
+                        foregroundColor: primary,
+                        side: BorderSide(color: primary),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -61,12 +67,11 @@ class CamerasScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
 
-            // Cameras Grid
             if (state.cameras.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(40),
+              Padding(
+                padding: const EdgeInsets.all(40),
                 child: Center(
-                  child: Text("No surveillance cameras configured yet.", style: TextStyle(color: AppTheme.textMuted)),
+                  child: Text("No surveillance cameras configured yet.", style: TextStyle(color: textMuted)),
                 ),
               )
             else
@@ -90,7 +95,6 @@ class CamerasScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Stream Header
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -100,12 +104,12 @@ class CamerasScreen extends StatelessWidget {
                                     children: [
                                       Text(
                                         cam.name,
-                                        style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.textPrimary, fontSize: 14),
+                                        style: TextStyle(fontWeight: FontWeight.bold, color: textPrimary, fontSize: 14),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       Text(
                                         "${cam.location} • ${cam.sourceType.toUpperCase()}",
-                                        style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                                        style: TextStyle(fontSize: 11, color: textMuted),
                                       ),
                                     ],
                                   ),
@@ -115,7 +119,6 @@ class CamerasScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
 
-                            // Video Player / MJPEG Frame
                             Expanded(
                               child: cam.status == "Active"
                                   ? MjpegViewer(cameraId: cam.id)
@@ -123,7 +126,7 @@ class CamerasScreen extends StatelessWidget {
                                       decoration: BoxDecoration(
                                         color: Colors.black,
                                         borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(color: AppTheme.cardBorder),
+                                        border: Border.all(color: cardBorder),
                                       ),
                                       child: const Center(
                                         child: Text("CAMERA INACTIVE", style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
@@ -132,11 +135,9 @@ class CamerasScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
 
-                            // Controls Row
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                // Mode selector dropdown
                                 DropdownButton<String>(
                                   value: const [
                                     "all",
@@ -150,8 +151,8 @@ class CamerasScreen extends StatelessWidget {
                                   ].contains(cam.detectionMode)
                                       ? cam.detectionMode
                                       : "all",
-                                  dropdownColor: AppTheme.surfaceLight,
-                                  style: const TextStyle(color: AppTheme.cyanPrimary, fontSize: 11, fontWeight: FontWeight.bold),
+                                  dropdownColor: surfaceLight,
+                                  style: TextStyle(color: primary, fontSize: 11, fontWeight: FontWeight.bold),
                                   underline: const SizedBox.shrink(),
                                   items: const [
                                     DropdownMenuItem(value: "all", child: Text("All AI Suites")),
@@ -174,14 +175,14 @@ class CamerasScreen extends StatelessWidget {
                                     IconButton(
                                       icon: Icon(
                                         cam.status == "Active" ? Icons.power_settings_new : Icons.play_arrow,
-                                        color: cam.status == "Active" ? AppTheme.alertRed : AppTheme.accentNeon,
+                                        color: cam.status == "Active" ? alertColor : accent,
                                         size: 20,
                                       ),
                                       onPressed: () => state.toggleCamera(cam.id),
                                       tooltip: cam.status == "Active" ? "Turn Off" : "Turn On",
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.delete_outline, color: AppTheme.textMuted, size: 20),
+                                      icon: Icon(Icons.delete_outline, color: textMuted, size: 20),
                                       onPressed: () => state.deleteCamera(cam.id),
                                       tooltip: "Delete Camera",
                                     ),
@@ -225,7 +226,7 @@ class CamerasScreen extends StatelessWidget {
               DropdownButtonFormField<String>(
                 value: sourceType,
                 decoration: const InputDecoration(labelText: "Source Type"),
-                dropdownColor: AppTheme.surfaceLight,
+                dropdownColor: AppTheme.surfaceLightOf(context),
                 items: const [
                   DropdownMenuItem(value: "device", child: Text("Webcam Device")),
                   DropdownMenuItem(value: "ip", child: Text("RTSP / IP Stream")),
@@ -290,7 +291,7 @@ class CamerasScreen extends StatelessWidget {
 
     final devices = await ApiService.detectCameras();
     if (context.mounted) {
-      Navigator.pop(context); // Close loading dialog
+      Navigator.pop(context);
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
